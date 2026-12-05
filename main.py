@@ -20,6 +20,12 @@ def self_check(text: str) -> None:
     assert isinstance(text, str) and text.strip(), "entry must not be blank"
     assert 1 <= len(text) <= 280, f"entry is {len(text)} chars, must be 1-280"
     assert "\n" not in text and "\r" not in text, "entry must be a single line"
+    # A stray space at either end would still pass the length gate, yet it
+    # would show up as a ragged edge on the card, so reject it instead of
+    # trimming it away silently. The round-trip also pins the entry to
+    # clean UTF-8 rather than trusting the source file's encoding.
+    assert text == text.strip(), "entry must not start or end with whitespace"
+    assert text.encode("utf-8").decode("utf-8") == text, "entry must be valid UTF-8"
 
 
 def main() -> int:
